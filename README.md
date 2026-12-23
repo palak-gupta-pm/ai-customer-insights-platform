@@ -107,4 +107,4 @@ because some library changed.
 ## Find me
 
 [LinkedIn](https://www.linkedin.com/in/palak-gupta-a3ba1a383/) ·
-[GitHub](https://github.com/byc5t5h5ft-ui)
+[GitHub](https://github.com/palak-gupta-pm)
