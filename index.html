@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-Powered Customer Insights Platform — a product case study by Palak Gupta</title>
+<meta name="description" content="Self-initiated product case study by Palak Gupta, Associate Product Manager: concept, PRD and working demo with sample data for spotting enterprise churn risk early.">
+<style>
+  /* Plain on purpose. This is a working tool, not a landing page. */
+  :root{
+    --bg:#fafafa; --panel:#fff; --ink:#222; --grey:#666; --faint:#999;
+    --line:#ddd; --accent:#1f5f5b; --red:#b3261e; --amber:#9a6a00; --green:#2e7d32;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:15px;line-height:1.5}
+  a{color:var(--accent)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  header{border-bottom:1px solid var(--line);background:var(--panel);padding:22px 0 18px}
+  h1{font-size:24px;margin:0 0 4px;font-weight:650}
+  .sub{color:var(--grey);margin:0 0 10px;max-width:720px}
+  .byline{font-size:14px;color:var(--grey)}
+  .byline b{color:var(--ink)}
+  .demo-note{font-size:13px;color:var(--grey);margin:10px 0 0}
+  main{padding:20px 0 36px}
+  .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+  .filters .label{font-size:13px;color:var(--grey);margin-right:2px}
+  .pill{border:1px solid var(--line);background:var(--panel);color:var(--ink);
+    border-radius:4px;padding:5px 12px;font-size:14px;cursor:pointer;font-family:inherit}
+  .pill:hover{border-color:var(--accent)}
+  .pill.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  select,input[type="search"]{border:1px solid var(--line);border-radius:4px;padding:6px 10px;
+    font-size:14px;background:var(--panel);color:var(--ink);font-family:inherit}
+  input[type="search"]{min-width:190px}
+  .updated{font-size:13px;color:var(--faint);margin-left:auto}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:14px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+  .kpi .k-label{font-size:13px;color:var(--grey)}
+  .kpi .k-value{font-size:28px;font-weight:650;margin:2px 0}
+  .kpi .k-sub{font-size:13px;color:var(--grey)}
+  .grid{display:grid;grid-template-columns:1.55fr 1fr;gap:12px;margin-bottom:14px}
+  @media(max-width:880px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px 18px}
+  .card h2{font-size:16px;margin:0 0 2px;font-weight:650}
+  .card .hint{font-size:13px;color:var(--grey);margin:0 0 12px}
+  .legend{font-size:13px;color:var(--grey);margin-top:8px}
+  .legend span{margin-right:16px}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+  .riskbar{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:14px}
+  .riskbar .r-label{width:104px}
+  .riskbar .track{flex:1;background:#eee;height:10px;border-radius:2px;overflow:hidden}
+  .riskbar .fill{height:100%}
+  .riskbar .r-count{width:66px;text-align:right;color:var(--grey)}
+  .insight{border:1px solid var(--line);border-left:3px solid var(--accent);
+    border-radius:4px;padding:12px 14px;margin-bottom:10px}
+  .insight.high{border-left-color:var(--red)}
+  .insight.med{border-left-color:#d9a400}
+  .insight.low{border-left-color:var(--green)}
+  .insight .i-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .insight .i-title{font-weight:650}
+  .insight .when{font-size:12px;color:var(--faint);white-space:nowrap}
+  .insight p{margin:4px 0 0;font-size:14px;color:#333}
+  .insight .action{margin-top:8px;font-size:14px;color:#333}
+  .insight .action b{color:var(--accent)}
+  .tag{font-size:12px;color:var(--grey)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{font-size:12px;color:var(--grey);font-weight:600;cursor:pointer;user-select:none}
+  tbody tr:hover{background:#f6f6f6}
+  .health{display:flex;align-items:center;gap:8px;min-width:120px}
+  .health .track{flex:1;background:#eee;height:7px;border-radius:2px;overflow:hidden}
+  .health .fill{height:100%}
+  .flag{font-size:12px;font-weight:600;white-space:nowrap}
+  .flag.high{color:var(--red)} .flag.med{color:var(--amber)} .flag.low{color:var(--green)}
+  .missing{color:var(--faint)}
+  .table-wrap{overflow-x:auto}
+  .empty{padding:22px;text-align:center;color:var(--grey)}
+  .notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:14px}
+  .notes h3{font-size:15px;margin:0 0 6px}
+  .notes p{font-size:14px;color:#333;margin:0 0 8px}
+  .known{font-size:13px;color:var(--grey);border:1px dashed var(--line);
+    border-radius:6px;padding:12px 16px;background:var(--panel)}
+  footer{border-top:1px solid var(--line);padding:18px 0 28px;color:var(--grey);font-size:14px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>AI-Powered Customer Insights Platform</h1>
+    <p class="sub">A product case study by Palak Gupta. I designed this concept in
+      December 2026 to practise product thinking on a real problem: enterprise teams
+      often notice churn too late, even though the warning signs were there for weeks.
+      This dashboard pulls customer signals into one place, ranks accounts that look
+      like they might churn, and suggests a next step for each one.</p>
+    <div class="byline"><b>Palak Gupta</b> — Associate Product Manager ·
+      <a href="https://www.linkedin.com/in/palak-gupta-a3ba1a383/" target="_blank" rel="noopener">LinkedIn</a> ·
+      <a href="https://github.com/byc5t5h5ft-ui" target="_blank" rel="noopener">GitHub</a></div>
+    <p class="demo-note">Honest note: this is a self-initiated case study — concept,
+      PRD and this working demo. It is not a live product and has no real users.
+      The 12 accounts and all numbers here are sample data I made up for the demo.</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="filters" role="group" aria-label="Segment filter">
+    <span class="label">Segment</span>
+    <span id="segmentPills"></span>
+    <select id="riskFilter" aria-label="Risk filter">
+      <option value="all">All risk levels</option>
+      <option value="high">High risk only</option>
+      <option value="med">Medium risk only</option>
+      <option value="low">Low risk only</option>
+    </select>
+    <input type="search" id="searchBox" placeholder="Search accounts" aria-label="Search accounts">
+    <span class="updated">Data updated 2h ago</span>
+  </div>
+
+  <section class="kpis" aria-label="Key numbers">
+    <div class="kpi">
+      <div class="k-label">Accounts in view</div>
+      <div class="k-value" id="kpiClients">–</div>
+      <div class="k-sub">12 sample accounts, invented for this case-study demo.</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">Insights this week</div>
+      <div class="k-value" id="kpiInsights">–</div>
+      <div class="k-sub">New insights flagged this week across the accounts in view. Sample data.</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">High churn risk</div>
+      <div class="k-value" id="kpiRisk">–</div>
+      <div class="k-sub">Sample accounts flagged high risk in this demo.</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">Average sentiment</div>
+      <div class="k-value" id="kpiSentiment">–</div>
+      <div class="k-sub">Sentiment score, −100 to +100, from surveys and ticket tone. This is not NPS. Two sample accounts have no score, shown as "—".</div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Sentiment, last 8 weeks</h2>
+      <p class="hint">Weekly average from tickets, surveys and usage (sample data).
+        The dashed line at +30 is where I would start calling an account "happy" —
+        arbitrary, but it gives everyone a shared reference point.</p>
+      <div id="trendChart"></div>
+      <div class="legend">
+        <span><span class="dot" style="background:#1f5f5b"></span>Sentiment</span>
+        <span><span class="dot" style="background:#2e7d32"></span>+30 line</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Churn risk</h2>
+      <p class="hint">How the accounts in view split by predicted risk.</p>
+      <div id="riskChart"></div>
+      <p class="hint" style="margin-top:10px">High-risk accounts also show up at the top
+        of the insights list, so nobody has to check two places.</p>
+    </section>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Insights</h2>
+      <p class="hint">Newest first. Every insight has to say why it fired — that is a
+        hard rule in my design, because a score nobody can explain is a score nobody trusts.</p>
+      <div id="insightsFeed"></div>
+    </section>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p class="hint">The short version. The <a href="PRD.md">PRD</a> has the longer one.</p>
+      <p style="font-size:14px"><b>1. Pull the data together.</b> In a real version:
+        CRM, support tickets, billing and product usage, matched per account. I expect
+        this to be the slow, unglamorous part, because data quality differs per customer.</p>
+      <p style="font-size:14px"><b>2. Score each account.</b> This is predictive
+        scoring, not generative AI. A model would estimate each account's churn
+        probability from behaviour signals: usage drop, ticket load, payment behaviour
+        and whether the main user still logs in. Simple rules would then rank the
+        insights and cap how many alerts go out, so the feed stays usable. In this
+        demo the scores are made up — no real model is running.</p>
+      <p style="font-size:14px"><b>3. Turn it into a to-do.</b> Each flag becomes an
+        insight with a reason and a suggested action for whoever owns the account.</p>
+    </section>
+  </div>
+
+  <section class="card" style="margin-bottom:14px">
+    <h2>Accounts</h2>
+    <p class="hint">Health score (0–100) combines usage (about 40%), sentiment (25%),
+      ticket load (20%) and payment behaviour (15%) — indicative weights I chose to
+      make the score explainable, not a tested formula. Sentiment is a −100 to +100
+      score from surveys and ticket tone; it is not NPS. Click a column heading to sort.
+      "—" means that data is missing for the account.</p>
+    <div class="table-wrap">
+      <table id="accountsTable">
+        <thead>
+          <tr>
+            <th data-sort="name">Account</th>
+            <th data-sort="segment">Segment</th>
+            <th data-sort="health">Health</th>
+            <th data-sort="sentiment">Sentiment</th>
+            <th data-sort="risk">Churn risk</th>
+            <th>What stands out</th>
+          </tr>
+        </thead>
+        <tbody id="accountsBody"></tbody>
+      </table>
+      <div class="empty" id="emptyState" hidden>Nothing matches those filters. Try clearing the search.</div>
+    </div>
+  </section>
+
+  <section class="notes" aria-label="Notes from the PM">
+    <div class="card">
+      <h3>What I did in this case study</h3>
+      <p>I framed the problem, wrote the PRD, defined the metrics and proposed
+        targets, made the v1 scope trade-offs, designed this interface and built
+        this working demo with sample data. There is no real product, team or
+        customer behind it — the point is to show how I think as a PM.</p>
+    </div>
+    <div class="card">
+      <h3>One decision I'd defend</h3>
+      <p>I put the ranked list first and the charts second. A customer success
+        manager's Monday question is "who do I call first, and what do I say?" —
+        not "show me a trend". So the to-do list leads, and charts are supporting
+        detail. If I tested this with real CSMs, this is the first assumption I
+        would check.</p>
+    </div>
+    <div class="card">
+      <h3>Read the PRD</h3>
+      <p><a href="PRD.md">PRD.md</a> in this repo: the problem, who it would be for,
+        the metrics and targets I would judge a v1 by, what I would cut and why, how
+        I would test the idea before building, and the questions I still don't have
+        clean answers to.</p>
+    </div>
+  </section>
+
+  <p class="known"><b>Deliberate limitation in this demo:</b> two sample accounts show
+    "—" for sentiment. In a real v1, survey responses would probably arrive in a nightly
+    batch, so sentiment would lag about a day behind other signals. I would rather show
+    the gap honestly than show a false zero. Moving surveys to streaming is a v1.1 idea.</p>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    Palak Gupta, Associate Product Manager ·
+    <a href="https://www.linkedin.com/in/palak-gupta-a3ba1a383/" target="_blank" rel="noopener">LinkedIn</a> ·
+    <a href="https://github.com/byc5t5h5ft-ui" target="_blank" rel="noopener">GitHub</a><br>
+    Self-initiated product case study, December 2026. Concept and demo with sample data — not a live product, no real customers.
+  </div>
+</footer>
+
+<script>
+"use strict";
+/* Sample data for the demo. Account names are made up on purpose. */
+var SEGMENTS = ["All", "Retail", "Fintech", "Healthcare", "SaaS"];
+var ACCOUNTS = [
+  {name:"Demo Retail Group",        segment:"Retail",     health:88, sentiment:52,   risk:"low",  insights:2, signal:"Repeat purchases up 9%"},
+  {name:"Demo Fashion Chain",       segment:"Retail",     health:61, sentiment:12,   risk:"med",  insights:2, signal:"Cart abandonment creeping up"},
+  {name:"Demo Grocery Network",     segment:"Retail",     health:42, sentiment:-18,  risk:"high", insights:3, signal:"Usage down 38% in a month"},
+  {name:"Demo Payments Co",         segment:"Fintech",    health:91, sentiment:64,   risk:"low",  insights:2, signal:"Two new teams onboarded"},
+  {name:"Demo Lending Platform",    segment:"Fintech",    health:55, sentiment:4,    risk:"med",  insights:3, signal:"Tickets roughly double the usual"},
+  {name:"Demo Insurance Suite",     segment:"Fintech",    health:36, sentiment:-27,  risk:"high", insights:4, signal:"Main user hasn't logged in for 21 days"},
+  {name:"Demo Hospital Network",    segment:"Healthcare", health:84, sentiment:47,   risk:"low",  insights:1, signal:"More survey responses than usual"},
+  {name:"Demo Clinic Chain",        segment:"Healthcare", health:58, sentiment:null, risk:"med",  insights:2, signal:"Onboarding stuck at the import step"},
+  {name:"Demo Pharma Distributor",  segment:"Healthcare", health:73, sentiment:31,   risk:"low",  insights:1, signal:"Order pattern steady"},
+  {name:"Demo HR SaaS",             segment:"SaaS",       health:93, sentiment:71,   risk:"low",  insights:2, signal:"Power users up 24%"},
+  {name:"Demo Logistics SaaS",      segment:"SaaS",       health:49, sentiment:-6,   risk:"med",  insights:2, signal:"API errors hitting a few accounts"},
+  {name:"Demo EdTech Platform",     segment:"SaaS",       health:39, sentiment:null, risk:"high", insights:4, signal:"Renewal in 45 days, usage sliding"}
+];
+var INSIGHTS = [
+  {level:"high", segment:"Fintech", when:"2h ago",
+   title:"Demo Insurance Suite — churn risk jumped",
+   body:"The main user hasn't logged in for 21 days and sentiment is down 19 points. Either the champion left or they've quietly moved to something else.",
+   action:"Account owner to book an exec check-in this week and ask directly what's changed."},
+  {level:"high", segment:"Retail", when:"5h ago",
+   title:"Demo Grocery Network — usage falling fast",
+   body:"Weekly active users down 38% over the month, mostly in 4 of their 12 regions. That pattern usually means a local adoption problem, not lost interest.",
+   action:"Check what changed in those regions before treating it as a churn save."},
+  {level:"med", segment:"Fintech", when:"yesterday",
+   title:"Demo Lending Platform — ticket volume doubled",
+   body:"Mostly billing questions since the pricing change. The product is fine; the explanation of the new pricing isn't.",
+   action:"Publish a plain-English billing FAQ and put a note in the admin console."},
+  {level:"med", segment:"Healthcare", when:"yesterday",
+   title:"Demo Clinic Chain — onboarding stalls at import",
+   body:"About 6 in 10 new clinics stop at the data-import step. Median time to first value is 11 days against a 6-day target.",
+   action:"Ship the guided import template; offer a hand-held session to the stuck ones."},
+  {level:"high", segment:"SaaS", when:"2 days ago",
+   title:"Demo EdTech Platform — renewal at risk",
+   body:"Renewal is 45 days out, usage is sliding, and there is no sentiment score for them at all, which is its own warning sign.",
+   action:"Start the save conversation now, not in the renewal month."},
+  {level:"low", segment:"SaaS", when:"2 days ago",
+   title:"Demo HR SaaS — running into seat limits",
+   body:"Power users up 24% and two departments are at their seat cap. This is the good kind of problem.",
+   action:"Account owner to send the expansion proposal with the usage numbers attached."},
+  {level:"low", segment:"Retail", when:"3 days ago",
+   title:"Demo Retail Group — sentiment recovering",
+   body:"Up 14 points since the faster checkout went live, and repeat purchases are following. Worth watching another few weeks before calling it a win.",
+   action:"Ask if they'd be a reference account once the trend holds."},
+  {level:"med", segment:"SaaS", when:"3 days ago",
+   title:"Demo Logistics SaaS — API errors",
+   body:"Error rate above threshold for three enterprise accounts this week. Small numbers, but these are the accounts that notice.",
+   action:"Flag the fix as urgent; account owners to tell affected accounts before they ask."}
+];
+var TREND = {
+  "All":        [18, 22, 20, 27, 31, 29, 36, 41],
+  "Retail":     [12, 16, 14, 19, 23, 21, 27, 30],
+  "Fintech":    [24, 26, 22, 28, 30, 27, 33, 35],
+  "Healthcare": [20, 23, 25, 28, 32, 34, 37, 40],
+  "SaaS":       [16, 20, 18, 25, 29, 26, 34, 39]
+};
+
+var state = { segment:"All", risk:"all", query:"", sortKey:"health", sortDir:-1 };
+var RISK_ORDER = {high:3, med:2, low:1};
+var RISK_LABEL = {high:"High", med:"Medium", low:"Low"};
+var RISK_COLOR = {high:"#b3261e", med:"#d9a400", low:"#2e7d32"};
+
+function filteredAccounts(){
+  return ACCOUNTS.filter(function(a){
+    if(state.segment !== "All" && a.segment !== state.segment) return false;
+    if(state.risk !== "all" && a.risk !== state.risk) return false;
+    if(state.query && a.name.toLowerCase().indexOf(state.query) === -1) return false;
+    return true;
+  });
+}
+function filteredInsights(){
+  return INSIGHTS.filter(function(i){
+    if(state.segment !== "All" && i.segment !== state.segment) return false;
+    if(state.risk !== "all" && i.level !== state.risk) return false;
+    return true;
+  });
+}
+
+function renderPills(){
+  var host = document.getElementById("segmentPills");
+  host.innerHTML = "";
+  SEGMENTS.forEach(function(seg){
+    var b = document.createElement("button");
+    b.className = "pill" + (state.segment === seg ? " active" : "");
+    b.textContent = seg;
+    b.setAttribute("aria-pressed", state.segment === seg ? "true" : "false");
+    b.addEventListener("click", function(){ state.segment = seg; render(); });
+    host.appendChild(b);
+    host.appendChild(document.createTextNode(" "));
+  });
+}
+function renderKpis(accounts){
+  var riskCount = accounts.filter(function(a){ return a.risk === "high"; }).length;
+  var insightTotal = accounts.reduce(function(s,a){ return s + a.insights; }, 0);
+  var scored = accounts.filter(function(a){ return a.sentiment !== null; });
+  var avgSent = scored.length
+    ? Math.round(scored.reduce(function(s,a){ return s + a.sentiment; }, 0) / scored.length)
+    : null;
+  document.getElementById("kpiClients").textContent = accounts.length;
+  document.getElementById("kpiInsights").textContent = insightTotal;
+  document.getElementById("kpiRisk").textContent = riskCount;
+  document.getElementById("kpiSentiment").textContent =
+    avgSent === null ? "—" : (avgSent > 0 ? "+" : "") + avgSent;
+}
+function renderTrend(){
+  var data = TREND[state.segment] || TREND["All"];
+  var w = 640, h = 210, padL = 36, padR = 12, padT = 14, padB = 28;
+  var min = -10, max = 60;
+  function x(i){ return padL + (w - padL - padR) * i / (data.length - 1); }
+  function y(v){ return padT + (h - padT - padB) * (1 - (v - min) / (max - min)); }
+  var pts = data.map(function(v,i){ return x(i).toFixed(1) + "," + y(v).toFixed(1); }).join(" ");
+  var grid = [-10, 10, 30, 50].map(function(v){
+    return '<line x1="' + padL + '" y1="' + y(v) + '" x2="' + (w-padR) + '" y2="' + y(v) +
+      '" stroke="#e5e5e5" stroke-width="1"/>' +
+      '<text x="' + (padL-6) + '" y="' + (y(v)+4) + '" font-size="11" fill="#888" text-anchor="end">' + v + '</text>';
+  }).join("");
+  var dots = data.map(function(v,i){
+    return '<circle cx="' + x(i) + '" cy="' + y(v) + '" r="3.5" fill="#1f5f5b">' +
+      '<title>Week ' + (i+1) + ': ' + (v>0?"+":"") + v + '</title></circle>' +
+      '<text x="' + x(i) + '" y="' + (h-8) + '" font-size="11" fill="#888" text-anchor="middle">W' + (i+1) + '</text>';
+  }).join("");
+  document.getElementById("trendChart").innerHTML =
+    '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" role="img" aria-label="Sentiment trend chart">' +
+    grid +
+    '<line x1="' + padL + '" y1="' + y(30) + '" x2="' + (w-padR) + '" y2="' + y(30) +
+      '" stroke="#2e7d32" stroke-width="1" stroke-dasharray="5 4"/>' +
+    '<polyline points="' + pts + '" fill="none" stroke="#1f5f5b" stroke-width="2" stroke-linejoin="round"/>' +
+    dots + '</svg>';
+}
+function renderRisk(accounts){
+  var counts = {high:0, med:0, low:0};
+  accounts.forEach(function(a){ counts[a.risk]++; });
+  var total = Math.max(accounts.length, 1);
+  document.getElementById("riskChart").innerHTML = ["high","med","low"].map(function(level){
+    var pct = Math.round(counts[level] / total * 100);
+    return '<div class="riskbar"><span class="r-label">' + RISK_LABEL[level] + ' risk</span>' +
+      '<span class="track"><span class="fill" style="display:block;width:' + pct +
+      '%;background:' + RISK_COLOR[level] + '"></span></span>' +
+      '<span class="r-count">' + counts[level] + ' (' + pct + '%)</span></div>';
+  }).join("");
+}
+function renderInsights(){
+  var list = filteredInsights();
+  var host = document.getElementById("insightsFeed");
+  if(!list.length){
+    host.innerHTML = '<div class="empty">No insights for those filters.</div>';
+    return;
+  }
+  host.innerHTML = list.map(function(i){
+    return '<article class="insight ' + i.level + '">' +
+      '<div class="i-top"><span class="i-title">' + i.title + '</span>' +
+      '<span class="when">' + i.when + '</span></div>' +
+      '<div class="tag">' + i.segment + ' · ' + RISK_LABEL[i.level] + ' priority</div>' +
+      '<p>' + i.body + '</p>' +
+      '<div class="action"><b>Suggested next step:</b> ' + i.action + '</div></article>';
+  }).join("");
+}
+function healthColor(h){ return h >= 75 ? "#2e7d32" : (h >= 55 ? "#d9a400" : "#b3261e"); }
+function renderTable(accounts){
+  var rows = accounts.slice().sort(function(a,b){
+    var k = state.sortKey, va, vb;
+    if(k === "risk"){ va = RISK_ORDER[a.risk]; vb = RISK_ORDER[b.risk]; }
+    else { va = a[k]; vb = b[k]; }
+    if(va === null && vb === null) return 0;
+    if(va === null) return 1;   /* missing data always sinks to the bottom */
+    if(vb === null) return -1;
+    if(va < vb) return -1 * state.sortDir;
+    if(va > vb) return  1 * state.sortDir;
+    return 0;
+  });
+  document.getElementById("accountsBody").innerHTML = rows.map(function(a){
+    var sent = a.sentiment === null
+      ? '<span class="missing">—</span>'
+      : (a.sentiment > 0 ? "+" : "") + a.sentiment;
+    return '<tr><td>' + a.name + '</td><td>' + a.segment + '</td>' +
+      '<td><div class="health"><span class="track"><span class="fill" style="display:block;width:' +
+        a.health + '%;background:' + healthColor(a.health) + '"></span></span>' + a.health + '</div></td>' +
+      '<td>' + sent + '</td>' +
+      '<td><span class="flag ' + a.risk + '">' + RISK_LABEL[a.risk] + '</span></td>' +
+      '<td>' + a.signal + '</td></tr>';
+  }).join("");
+  document.getElementById("emptyState").hidden = rows.length > 0;
+}
+function render(){
+  var accounts = filteredAccounts();
+  renderPills();
+  renderKpis(accounts);
+  renderTrend();
+  renderRisk(accounts);
+  renderInsights();
+  renderTable(accounts);
+}
+
+document.getElementById("riskFilter").addEventListener("change", function(e){
+  state.risk = e.target.value; render();
+});
+document.getElementById("searchBox").addEventListener("input", function(e){
+  state.query = e.target.value.trim().toLowerCase(); render();
+});
+Array.prototype.forEach.call(document.querySelectorAll("th[data-sort]"), function(th){
+  th.addEventListener("click", function(){
+    var key = th.getAttribute("data-sort");
+    if(state.sortKey === key){ state.sortDir *= -1; }
+    else { state.sortKey = key; state.sortDir = (key === "name" || key === "segment") ? 1 : -1; }
+    render();
+  });
+});
+render();
+</script>
+</body>
+</html>
